@@ -38,9 +38,9 @@ export const AccountForm = () => {
     }
 
     try {
-      createAccount(formData.name.trim(), balanceNum, requiresJustification ? formData.justification : undefined);
+      createAccount(formData.name.trim(), balanceNum);
       setFormData({ name: '', initialBalance: '', justification: 'Depósito inicial' });
-      setSuccess(`Cuenta creada exitosamente para ${formData.name}`);
+      setSuccess(`Cuenta creada exitosamente`);
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al crear la cuenta');

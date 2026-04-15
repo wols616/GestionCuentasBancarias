@@ -1,21 +1,26 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useBankContext, useInterestCalculator } from '../hooks';
 import './InterestCalculator.css';
 
 export const InterestCalculator = () => {
   const { selectedAccountId, addInterest, accounts } = useBankContext();
   const { calculateInterest } = useInterestCalculator();
-  const [formData, setFormData] = useState({ rate: '5', months: '12' });
+  const [formData, setFormData] = useState({ capital: '0', rate: '5', months: '12' });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
   const selectedAccount = accounts.find((a) => a.id === selectedAccountId);
 
+  useEffect(() => {
+    if (selectedAccount && formData.capital === '0') {
+      setFormData((prev) => ({ ...prev, capital: selectedAccount.currentBalance.toString() }));
+    }
+  }, [selectedAccountId]);
+
+  const capital = parseFloat(formData.capital) || 0;
   const rate = parseFloat(formData.rate) || 0;
   const months = parseFloat(formData.months) || 0;
-  const projectedInterest = selectedAccount
-    ? calculateInterest(selectedAccount.currentBalance, rate, months)
-    : 0;
+  const projectedInterest = calculateInterest(capital, rate, months);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,6 +29,11 @@ export const InterestCalculator = () => {
 
     if (!selectedAccountId) {
       setError('Debe seleccionar una cuenta primero');
+      return;
+    }
+
+    if (capital <= 0) {
+      setError('El capital debe ser mayor a 0');
       return;
     }
 
@@ -38,7 +48,7 @@ export const InterestCalculator = () => {
     }
 
     try {
-      addInterest(selectedAccountId, rate, months);
+      addInterest(selectedAccountId, rate, months, capital);
       setSuccess(
         `Interés de $${projectedInterest.toFixed(2)} añadido a la cuenta (${rate}% anual, ${months} meses)`
       );
@@ -66,6 +76,19 @@ export const InterestCalculator = () => {
 
           <form onSubmit={handleSubmit} className="interest-form">
             <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="capital">Capital ($)</label>
+                <input
+                  id="capital"
+                  type="number"
+                  placeholder="Ej: 5000"
+                  step="0.01"
+                  min="0.01"
+                  value={formData.capital}
+                  onChange={(e) => setFormData({ ...formData, capital: e.target.value })}
+                />
+              </div>
+
               <div className="form-group">
                 <label htmlFor="rate">Tasa Anual (%)</label>
                 <input
@@ -98,7 +121,7 @@ export const InterestCalculator = () => {
             <div className="interest-preview">
               <h4>Cálculo: I = C · r · t</h4>
               <p>
-                I = ${selectedAccount?.currentBalance.toFixed(2)} × {rate}% × {(months / 12).toFixed(2)} años
+                I = ${capital.toFixed(2)} × {rate}% × {(months / 12).toFixed(2)} años
               </p>
               <p className="interest-result">
                 Interés Generado: <strong>${projectedInterest.toFixed(2)}</strong>

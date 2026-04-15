@@ -47,7 +47,7 @@ export const BankProvider = ({ children }: { children: React.ReactNode }) => {
     });
   };
 
-  const createAccount = useCallback((name: string, initialBalance: number, justification?: string) => {
+  const createAccount = useCallback((name: string, initialBalance: number) => {
     const validation = validateAmount(initialBalance);
     if (!validation.valid) {
       throw new Error(validation.error);
@@ -172,13 +172,14 @@ export const BankProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, []);
 
-  const addInterest = useCallback((accountId: string, rate: number, monthsCount: number) => {
+  const addInterest = useCallback((accountId: string, rate: number, monthsCount: number, capital?: number) => {
     setState((prev) => {
       const account = prev.accounts.find((a) => a.id === accountId);
       if (!account) throw new Error('Cuenta no encontrada');
 
+      const capitalBase = capital ?? account.currentBalance;
       const years = monthsCount / 12;
-      const interestAmount = account.currentBalance * (rate / 100) * years;
+      const interestAmount = capitalBase * (rate / 100) * years;
       const newBalance = account.currentBalance + interestAmount;
 
       const updatedAccounts = prev.accounts.map((a) =>

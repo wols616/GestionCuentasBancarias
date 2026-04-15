@@ -27,7 +27,6 @@ export const MonthlyStatement = () => {
 
   if (filterMode === 'range' && startDate && endDate) {
     // Modo: rango de fechas
-    const today = new Date().toISOString().split('T')[0];
     transactions = getTransactionsByDateRange(selectedAccountId, startDate, endDate);
 
     // Calcular saldos para el rango

@@ -13,7 +13,7 @@ export const AccountSelectorModal = () => {
     account.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleSelectAccount = (accountId: string) => {
+  const handleSelectAccount = () => {
     setIsOpen(false);
     setSearchTerm('');
   };
@@ -86,7 +86,7 @@ export const AccountSelectorModal = () => {
                           key={account.id}
                           account={account}
                           isSelected={selectedAccountId === account.id}
-                          onSelect={() => handleSelectAccount(account.id)}
+                          onSelect={() => handleSelectAccount()}
                         />
                       ))
                     )}
